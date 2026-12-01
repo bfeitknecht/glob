@@ -1,121 +1,67 @@
 # glob
 
-Personal blog at [blog.0xbf.ch](https://blog.0xbf.ch), written in [Typst](https://typst.app).
+The blog at [blog.0xbf.ch](https://blog.0xbf.ch), written in
+[Typst](https://typst.app).
 
-`site.typ` compiles with Typst `0.15.1` (`--features html,bundle --format bundle`) into one static
-bundle: HTML, MathML, CSS, and the Tadi Web `.typ` sources. The
-[`thyme`](https://github.com/bfeitknecht/thyme) `blog` preset supplies the monochrome theme, the
-typography, the sidenotes, and the feeds. [`syndicate`](https://github.com/bfeitknecht/syndicate)
-writes the XML for the sitemap and the feeds. Both packages come from Typst Universe, as
-`@preview/thyme:0.2.0` and `@preview/syndicate:0.1.0`. The version in each `#import` line is the
-only dependency setting, and the repository holds no local copy of these packages.
+```mermaid
+flowchart LR
+  posts[posts/*.typ] --> site[site.typ]
+  thyme[thyme: theme, feeds] --> site
+  site -->|typst bundle| public[(public)]
+  public --> image[static-web-server image] --> keel[Keel] --> web[blog.0xbf.ch]
+```
 
-The bundle runs inside a `FROM scratch` `static-web-server` container. It is a tier-2 app on
-`bfeitknecht/infra` and uses the same pattern as `apex`.
+[thyme](https://github.com/bfeitknecht/thyme) supplies the theme, the sidenotes
+and the feeds. Theme and layout changes belong there.
 
-> **Status: live.** The site is deployed from `master`. The repository takes typo fixes,
-> dependency bumps, and new posts. Theme, layout, and CSS work belong to `thyme`: change the
-> version in the `#import` lines to get such a change.
+## Write
+
+1. Copy `posts/_template.typ`.
+2. Add a `#post(...)` entry to `site.typ`.
+3. Preview: `just serve` or `just watch posts/<name>.typ`.
+
+A post without an entry is not published.
+
+## Commands
+
+```sh
+just serve         # live reload on :8080
+just compile       # build public/ (examines the fonts first)
+just check         # examine the repository
+just image         # build the container image
+just run           # run it on :8080, with the sws.toml headers
+just release       # tag v<VERSION>, start the image build
+```
 
 ## Layout
 
 ```text
-site.typ                             homepage (<site>), feeds, sitemap, and mounted posts
-posts/                               standalone `.typ` files, or a directory when co-locating assets
-├── designing-thyme.typ              Designing thyme
-├── rabbit-holes.typ                 New Rabbit Holes Await (bkf6)
-├── list.typ                         Feitk's List (bkf5)
-├── gol/
-│   ├── index.typ                    SVG runs GOL with JS (bkf4)
-│   └── gol.svg                      co-located interactive Conway's Game of Life SVG
-├── trigraphs.typ                    Try Some Trigraphs! (bkf3)
-├── yak-shaving.typ                  Yak Shaving Utensils & Co. (bkf2)
-├── impli.typ                        `impli`, My Beloved (bkf1)
-├── agents.typ                       draft (not in site.typ)
-├── calculator.typ                   draft (not in site.typ)
-├── diagrams.typ                     draft (not in site.typ)
-├── readings.typ                     draft (not in site.typ)
-└── wishlist.typ                     draft (not in site.typ)
-fonts/                               self-hosted STIX Two + Commit Mono .woff2 files, VERSIONS, SHA256SUMS
-llms.txt                             Markdown index for language models, copied into the bundle root
-robots.txt                           crawler rules, copied into the bundle root
-sws.toml                             static-web-server config (no-cache HTML, long cache for css/fonts, inline .typ)
-Dockerfile                           $BUILDPLATFORM typst bundle -> FROM scratch + static-web-server
-justfile                             compile, check, fmt, serve, watch, image, run, release
-VERSION                              release version (X.Y.Z); `just release` tags v<VERSION>
-assets/                              icons, served at the bundle root (/favicon.svg, /favicon.ico, ...)
-├── favicon.svg                      the ^@ mark, copied from apex (brand/)
-├── favicon.ico                      rendered from favicon.svg
-└── apple-touch-icon.png             rendered from favicon.svg
-.github/workflows/publish-image.yaml multi-arch image build, using bfeitknecht/infra
+site.typ      homepage, feeds, sitemap, mounted posts
+posts/        one file or one directory per post
+fonts/        self-hosted fonts, VERSIONS, SHA256SUMS
+assets/       icons
+robots.txt    copied into the bundle
+llms.txt      copied into the bundle
+sws.toml      web server configuration
 ```
 
-The four drafts are in the repository, but `site.typ` does not mount them. You can open them by URL
-only. They stay out of the index, the feeds, the sitemap, and the tag pages until they get a
-`#post(...)` entry.
+## Versions
 
-`thyme` copies `llms.txt` and `robots.txt` into the bundle byte for byte, so the deployed files are
-the files in this repository. Edit them here. `site.typ` points at both with `robots: path(...)` and
-`llms: path(...)`.
+| Item | Set in |
+| --- | --- |
+| Typst | `Dockerfile`, `justfile` |
+| thyme and other Typst packages | `#import` lines |
+| fonts | `justfile` (`stix_version`, `commit_mono_version`) |
+| static-web-server | `Dockerfile` |
+| this site | `VERSION` |
 
-## Commands
+Typst Universe supplies the packages. Do not add a local copy.
 
-- `just compile` renders `site.typ` into `public/` as a bundle. The first run downloads
-  `@preview/thyme:0.2.0`, `@preview/syndicate:0.1.0`, `cheq`, `showybox`, `tablem`, `zebraw`, and
-  `marge` into the Typst package cache.
-- `just check` checks the repository. `just check --fonts` checks only the self-hosted fonts, and
-  `compile` runs that check before it starts. If a `.woff2` file does not agree with
-  `fonts/SHA256SUMS`, the recipe downloads the pinned versions (`stix_version` and
-  `commit_mono_version` at the top of the `justfile`), writes `fonts/VERSIONS` and
-  `fonts/SHA256SUMS` again, and repeats the check. To update the fonts, change those two values. The
-  download needs `fontTools` and `brotli` for the Commit Mono `.otf` to `.woff2` step, or the
-  `woff2_compress` program. The recipe stops if a download has no `smcp`, `c2sc`, `onum`, or `MATH`
-  table.
-- `just fmt` writes the `justfile` in the standard form. `just fmt --check` only checks the form.
-- `just serve` serves the bundle on `http://localhost:8080` and reloads it after each change. The
-  headers in `sws.toml` (`.typ` as `text/plain`, `llms.txt` as `text/markdown`, long cache for
-  `css/` and `fonts/`, the custom `404.html`) apply in the container only.
-- `just watch posts/impli.typ` shows a paged preview of one post.
-- `just image` builds the container image locally, with the tag `ghcr.io/bfeitknecht/glob:dev`.
-  `just run` starts that image on port 8080. Use these two commands to test the `sws.toml` headers
-  before a deploy.
-- `just release` reads `VERSION`, makes the annotated `v<VERSION>` tag, and pushes it. It never
-  commits: the tree must be clean and match origin. `just release --check` validates only. The
-  tag starts the image build. See [Deploy](#deploy).
-
-## Pins
-
-| Piece | Pin | Where |
-| --- | --- | --- |
-| Typst | `0.15.1` (`html` + `bundle`) | `Dockerfile` (`TYPST_VERSION`), `justfile` |
-| `thyme` | `0.1.2` | Typst Universe, pinned in the `#import` lines. Entry cards show the reading time (`show-reading: true`). |
-| `syndicate` | `0.1.0` | Typst Universe, pinned in the `#import` lines |
-| static-web-server | `2.44.1` | `Dockerfile` |
-| STIX Two | `v2.13b171` | `justfile` (`stix_version`), recorded in `fonts/VERSIONS` |
-| Commit Mono | `1.143` | `justfile` (`commit_mono_version`), recorded in `fonts/VERSIONS` |
-
-## Dependencies
-
-The build needs Typst `0.15.1` and the pinned packages from Typst Universe. The repository has no
-`vendor/` directory and no `--package-path` option. If a pinned version is not on Typst Universe,
-`just compile` and the image build stop with a package-download error. Publish the package to
-continue the build. Do not add a local copy.
-
-`syndicate` is the XML writer. This site does not use `exemel`.
+A font update needs `fontTools` and `brotli`, or `woff2_compress`. Change the
+version, then use `just check --fonts`.
 
 ## Deploy
 
-`.github/workflows/publish-image.yaml` runs on a `v*` tag, or by hand with
-`gh workflow run publish-image.yaml`. It pushes a multi-arch `ghcr.io/bfeitknecht/glob:latest`
-through the reusable workflow in `bfeitknecht/infra`. Keel reads the registry and rolls the pod to
-the new digest.
-
-Before a release, run these steps:
-
-1. `just check` and `just fmt --check` pass.
-2. `just compile` writes `public/` with no error. This confirms that `@preview/thyme:0.2.0` and
-   `@preview/syndicate:0.1.0` resolve from Typst Universe.
-3. Bump `VERSION`, commit and push. `just release` makes the tag and pushes it.
-
-The cluster manifests (namespace, pull secret, Flux `Kustomization`, HTTPRoute) are in
-`bfeitknecht/infra`, in `kubernetes/applications/glob/`. This repository has no manifests.
+Change `VERSION`, commit, push, then `just release`. GitHub Actions builds the
+image. Keel deploys it. Manifests:
+[infra](https://github.com/bfeitknecht/infra), `kubernetes/applications/glob`.
