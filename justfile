@@ -41,9 +41,9 @@ check *flags:
         fi
     fi
 
-# Write the justfile in the standard form. `just fmt --check` only checks it.
-fmt *args:
-    @just --fmt {{ args }}
+# Format every file (treefmt.toml). `just fmt --check` only reports (CI uses it).
+fmt *flags:
+    treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
 
 # Download the pinned fonts and write fonts/VERSIONS and fonts/SHA256SUMS. `check` calls it.
 [private]
