@@ -1,10 +1,10 @@
-#import "@preview/thyme:0.4.2": *
+#import "@preview/thyme:0.6.0": *
 #import blog: *
 
 #show: post.with(
   title: [Feitk's List],
   subtitle: [Twenty-one projects for the computer science generalist],
-  author: "Basil Feitknecht",
+  authors: "Basil Feitknecht",
   monograph: "bkf5",
   created: datetime(year: 2026, month: 3, day: 18),
   modified: datetime(year: 2026, month: 10, day: 27),

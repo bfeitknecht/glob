@@ -1,24 +1,17 @@
-#import "@preview/thyme:0.4.2": *
+#import "@preview/thyme:0.6.0": *
 #import blog: *
 
 // thyme's fonts from fonts/ (`just check --fonts` checks them). Each URL carries the hash of
-// its file. Commit Mono is preloaded and never swaps: the code does not flicker.
-#let _fonts = theme-default.fonts.map(f => (
-  f
-    + (
-      cdn: none,
-      files: (path("fonts/" + f.file),),
-      preload: f.file == "CommitMono-400-Regular.woff2",
-    )
-))
+// its file. Commit Mono is preloaded, so code swaps to it early.
+#let _font-files = theme-default.fonts.faces.map(f => path("fonts/" + f.file))
 
 #show: site.with(
   description: "Notes on programming languages, formal methods, systems, and sidequests.",
   url: "https://blog.0xbf.ch",
-  author: "Basil Feitknecht",
+  authors: "Basil Feitknecht",
   src: path("site.typ"),
   // Reading time (`<n> min`) beside the title on the entry cards.
-  show-reading: true,
+  entries: (reading: true),
   // Section links in the top bar, like the gallery's.
   nav: ("/", "/posts/", "/tags/"),
   // The gallery's footer on every page (site.css).
@@ -37,8 +30,10 @@
   stylesheets: (path("site.css"),),
   llms: path("llms.txt"),
   theme: (
-    fonts: _fonts,
-    font-display: (CommitMono: "block", default: "swap"),
+    fonts: (
+      files: _font-files,
+      preload: ("CommitMono-400-Regular.woff2",),
+    ),
     vars: (
       // Space under the top bar: the gallery's header.
       topbar-space: "clamp(1.75rem, 3vw, 3rem)",
@@ -53,12 +48,12 @@ Notes on programming languages, formal methods, computer systems, and miscellane
 == Posts
 
 #post(path("posts/prompt.typ")) <prompt>
-#post(path("posts/designing-thyme.typ")) <designing-thyme>
-#post(path("posts/rabbit-holes.typ")) <rabbit-holes>
+#post(path("posts/thyme.typ")) <thyme>
+#post(path("posts/rabbits.typ")) <rabbits>
 #post(path("posts/list.typ")) <list>
 #post(path("posts/gol/index.typ")) <gol>
 #post(path("posts/trigraphs.typ")) <trigraphs>
-#post(path("posts/yak-shaving.typ")) <yak-shaving>
+#post(path("posts/ysu.typ")) <ysu>
 #post(path("posts/impli.typ")) <impli>
 
 

@@ -1,11 +1,10 @@
-#import "@preview/thyme:0.4.2": *
+#import "@preview/thyme:0.6.0": *
 #import blog: *
 
-// Draft. This post is not in `site.typ` yet.
 #show: post.with(
   title: [calc is short for calculator],
   subtitle: [A challenge: make a calculator with no AI help at all],
-  author: "Basil Feitknecht",
+  authors: "Basil Feitknecht",
   created: datetime(year: 2026, month: 11, day: 9),
   modified: datetime(year: 2026, month: 11, day: 9),
   summary: [A small challenge for programmers: build a calculator without any AI help, and remember what it feels like to write code by hand.],

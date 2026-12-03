@@ -10,12 +10,12 @@ framework and no analytics.
 ## Posts
 
 - [The Perfect Prompt](https://blog.0xbf.ch/posts/prompt/): My `starship` prompt, part by part: `user@host:cwd` that pastes into `scp`, one `#` per shell level, and a git status in plain ASCII.
-- [Designing `thyme`](https://blog.0xbf.ch/posts/designing-thyme/): What `thyme` does, how it is split into a core and a blog preset, and a tour of what a post can use.
-- [New Rabbit Holes Await](https://blog.0xbf.ch/posts/rabbit-holes/): What I want to do after `impli`: Nix for all my machines, a home Kubernetes cluster, a blog in Typst, and a few new languages.
+- [Designing `thyme`](https://blog.0xbf.ch/posts/thyme/): What `thyme` does, how it is split into a core and a blog preset, and what a post can use.
+- [New Rabbit Holes Await](https://blog.0xbf.ch/posts/rabbits/): What I want to do after `impli`: Nix for all my machines, a home Kubernetes cluster, a blog in Typst, and a few new languages.
 - [Feitk's List](https://blog.0xbf.ch/posts/list/): Twenty-one projects every computer scientist should build once, after Heinlein's list. Build all of them and I owe you 50 CHF.
 - [SVG runs GOL with JS](https://blog.0xbf.ch/posts/gol/): Conway's Game of Life, 60 by 30 cells, running inside one SVG file with a few lines of JavaScript.
 - [Try Some Trigraphs!](https://blog.0xbf.ch/posts/trigraphs/): A C trigraph at the end of a comment turns it into a line continuation, and the next line of code disappears.
-- [Yak Shaving Utensils & Co.](https://blog.0xbf.ch/posts/yak-shaving/): The command line tools, shells and macOS apps I use every day, and what they replace.
+- [Yak Shaving Utensils & Co.](https://blog.0xbf.ch/posts/ysu/): The command line tools, shells and macOS apps I use every day, and what they replace.
 - [`impli`, My Beloved](https://blog.0xbf.ch/posts/impli/): How I got `impli`, my `IMP` interpreter in Haskell, to run in the browser with GHC's WebAssembly backend. It took seven months, mostly because of `stdin`.
 
 ## Optional

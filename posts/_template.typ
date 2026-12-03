@@ -1,14 +1,15 @@
 // Template for a new post. Not published: site.typ lists posts by hand.
-// To start: copy to posts/<slug>.typ, fill the fields, then add
+// To start: copy to posts/drafts/<slug>.typ and fill the fields.
+// To publish: move it to posts/<slug>.typ, then add
 //   #post(path("posts/<slug>.typ")) <slug>
 // at the top of the post list in site.typ (newest first).
-#import "@preview/thyme:0.4.2": *
+#import "@preview/thyme:0.6.0": *
 #import blog: *
 
 #show: post.with(
   title: [Title],
   subtitle: [One line that says what the post is about],
-  author: "Basil Feitknecht",
+  authors: "Basil Feitknecht",
   // the next free number: bkf1 to bkf7 are taken
   monograph: "bkf8",
   created: datetime(year: 2026, month: 11, day: 25),

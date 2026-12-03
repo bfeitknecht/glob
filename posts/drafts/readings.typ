@@ -1,11 +1,10 @@
-#import "@preview/thyme:0.4.2": *
+#import "@preview/thyme:0.6.0": *
 #import blog: *
 
-// Draft. This post is not in `site.typ` yet.
 #show: post.with(
   title: [Readings],
   subtitle: [Good things I have read lately],
-  author: "Basil Feitknecht",
+  authors: "Basil Feitknecht",
   created: datetime(year: 2026, month: 11, day: 9),
   modified: datetime(year: 2026, month: 11, day: 9),
   summary: [Draft: a list of recent readings that I update. These are good articles that I found and want to share.],
