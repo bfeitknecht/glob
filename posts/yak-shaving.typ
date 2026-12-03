@@ -1,14 +1,14 @@
-#import "@preview/thyme:0.2.0": *
+#import "@preview/thyme:0.4.2": *
 #import blog: *
 
 #show: post.with(
   title: [Yak Shaving Utensils & Co.],
-  subtitle: [Battle-tested terminal tools, structured shells, and macOS essentials],
+  subtitle: [Terminal and development tools to spend your free time with],
   author: "Basil Feitknecht",
   monograph: "bkf2",
   created: datetime(year: 2026, month: 3, day: 16),
   modified: datetime(year: 2026, month: 10, day: 27),
-  summary: [A field guide to modern CLI replacements, Nushell, terminal multiplexers, and macOS power tools so I never repeat myself again.],
+  summary: [CLIs, TUIs, and terminal tools most warmly recommendable.],
   tags: ("cli", "shell", "macos", "tools"),
 )
 

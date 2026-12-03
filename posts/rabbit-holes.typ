@@ -1,16 +1,18 @@
-#import "@preview/thyme:0.2.0": *
+#import "@preview/thyme:0.4.2": *
 #import blog: *
 
 #show: post.with(
   title: [New Rabbit Holes Await],
-  subtitle: [Declarative Nix systems, self-hosted Kubernetes infrastructure, and a hydra of future sidequests],
+  subtitle: [Nix systems, Kubernetes cluster, Typst blog, and a hydra of ideas for the future],
   author: "Basil Feitknecht",
   monograph: "bkf6",
   created: datetime(year: 2026, month: 3, day: 25),
   modified: datetime(year: 2026, month: 10, day: 27),
-  summary: [Next projects on the list after finishing `impli`, from declarative Nix setups and self-hosted clusters to Typst HTML and new languages.],
+  summary: [An attempt at summarizing the myriad of possible projects after `impli` – declarative systems in Nix and Kubernetes, deeper dive into some tools, and a few new languages to learn.],
   tags: ("nix", "infra", "pl", "ideas"),
 )
+
+//
 
 After having been fully absorbed by the completion of the #link("https://github.com/bfeitknecht/impli")[`impli`] project#sidenote[See @impli for the full seven-month chronicle of bringing the Haskell `IMP` interpreter to WebAssembly.], I've suddenly gained a gaping hole waiting to be filled with more interesting sidequests. But as the old German adage _the torture of a choice_ goes, I find myself at a crossroads. There's simply too many things I want to do. To track my ideas and progress (hopefully soon), I've jotted down the most central ones here.
 
@@ -22,7 +24,7 @@ After having been fully absorbed by the completion of the #link("https://github.
   - Own Git instance hosting. Currently eyeing #link("https://codeberg.org/forgejo/forgejo")[Forgejo], although the concept of #link("https://jj-vcs.dev")[Jujutsu] seems very intriguing too. #link("https://tangled.org")[Tangled] also gives me the hots with their knots.
   - Markdown-based SSG blog. Probably with #link("https://gohugo.io")[Hugo]. The concepts of #link("https://tadiweb.com")[Tadiweb] or #link("https://prose.sh")[`prose.sh`] are also interesting. Definitely excited for more stable #link("https://typst.app")[Typst] HTML export because that's just like MD and (La)TeX had a baby that was somehow infinitely more sexy than both of them on their own. Especially (La)TeX -- ugh, how much I hate that archaic technology.#sidenote[Update (October 2026): this blog now runs directly on Typst's `html` and `bundle` export via `thyme` and its `blog` preset (including Tadi Web `.typ` source links) -- see @designing-thyme.]
   - Clock. Honestly, how is it that there is no clean and ad-free website for displaying just one big damn clock and nothing else? Have to do everything by myself.
-  - Own file server with #link("https://github.com/9001/copyparty?tab=readme-ov-file#identity-providers")[CopyParty]. Might or might not also look into pirating and torrenting with this one.
+  - Own file server with #link("https://github.com/9001/copyparty")[CopyParty]. Might or might not also look into pirating and torrenting with this one.
   - Personal website. Something like anything from #link("https://mschf.com")[Mschf]. Design elements of #link("https://freitag.ch")[Freitag] are also very nice.
   - My own corner of the internet, like #link("https://neocities.org")[Neocities].
 - More programming languages! Specifically, the ones below:

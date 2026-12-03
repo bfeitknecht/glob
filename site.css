@@ -1,12 +1,5 @@
-/* glob on top of thyme's blog preset: the type scale and the chrome of the
-   gallery (exhib static/css/site.css). thyme reads these variables. */
-:root {
-  /* Optically the gallery's Helvetica Neue 500: STIX Two has no 500 (it
-     falls back to Regular), so SemiBold. */
-  --heading-weight: 600;
-  /* Space under the top bar: the gallery's header. */
-  --topbar-space: clamp(1.75rem, 3vw, 3rem);
-}
+/* glob on top of thyme's blog preset: the chrome of the gallery (exhib
+   static/css/site.css). The tokens are in site.typ (`theme.vars`). */
 
 /* The homepage title (a post title's size) in Commit Mono Bold, as heavy as
    the headings. */
@@ -28,17 +21,29 @@ main > footer ul.links {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: .5rem clamp(.7rem, 3vw, 1.5rem);
+  gap: 0.5rem clamp(0.7rem, 3vw, 1.5rem);
   margin: clamp(2rem, 5vw, 4rem) 0 0;
-  padding-block: 0 .25rem;
+  padding-block: 0 0.25rem;
   color: var(--muted);
-  font: 400 .75rem/1.4 var(--mono);
+  font: 400 0.75rem/1.4 var(--mono);
 }
-main > footer ul.links li:first-child { margin-right: auto; }
-main > footer ul.links li + li::before { content: none; }
-main > footer ul.links a { color: inherit; text-decoration: none; }
+main > footer ul.links li:first-child {
+  margin-right: auto;
+}
+main > footer ul.links li + li::before {
+  content: none;
+}
+main > footer ul.links a {
+  color: inherit;
+  text-decoration: none;
+}
 main > footer ul.links a:hover,
-main > footer ul.links a:focus-visible { color: var(--fg); }
+main > footer ul.links a:focus-visible {
+  color: var(--fg);
+}
 @media (max-width: 40rem) {
-  main > footer ul.links { margin-top: 2rem; font-size: .72rem; }
+  main > footer ul.links {
+    margin-top: 2rem;
+    font-size: 0.72rem;
+  }
 }

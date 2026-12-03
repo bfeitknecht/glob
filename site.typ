@@ -1,23 +1,25 @@
-#import "@preview/thyme:0.2.0": *
+#import "@preview/thyme:0.4.2": *
 #import blog: *
 
-// `just check --fonts` writes `fonts/SHA256SUMS`. The bundle gets exactly the files in it.
-#let _font-files = (
-  read("fonts/SHA256SUMS").split("\n").map(l => l.split(" ").last()).filter(f => f.ends-with(".woff2"))
-)
-
-#let _font-ver = (
-  read("fonts/VERSIONS").split("\n").find(l => l.starts-with("FONT_CACHE_TAG=")).trim("FONT_CACHE_TAG=", at: start)
-)
+// thyme's fonts from fonts/ (`just check --fonts` checks them). Each URL carries the hash of
+// its file. Commit Mono is preloaded and never swaps: the code does not flicker.
+#let _fonts = theme-default.fonts.map(f => (
+  f
+    + (
+      cdn: none,
+      files: (path("fonts/" + f.file),),
+      preload: f.file == "CommitMono-400-Regular.woff2",
+    )
+))
 
 #show: site.with(
   description: "Notes on programming languages, formal methods, systems, and sidequests.",
   url: "https://blog.0xbf.ch",
   author: "Basil Feitknecht",
   src: path("site.typ"),
-  // Reading time (`<n> min`) beside the title on the entry cards (thyme 0.1.3).
+  // Reading time (`<n> min`) beside the title on the entry cards.
   show-reading: true,
-  // Section links in the top bar, like the gallery's (thyme 0.1.4).
+  // Section links in the top bar, like the gallery's.
   nav: ("/", "/posts/", "/tags/"),
   // The gallery's footer on every page (site.css).
   footer: links(
@@ -27,20 +29,21 @@
     [@atom[atom]],
   ),
   // `/posts/`: every post in one list, newest first.
-  pages: ((slug: "posts", title: [Posts], body: [= Posts
-    #posts()
-  ]),),
+  collections: (posts: (title: [Posts], index: true)),
   // The mark from apex (brand/, `just brand` there). Copy it again when it changes.
   // The source is in assets/. The bundle serves it at /favicon.svg.
   favicon: (path: "favicon.svg", data: path("assets/favicon.svg")),
   robots: path("robots.txt"),
   stylesheets: (path("site.css"),),
   llms: path("llms.txt"),
-  theme: (font-base: "/fonts/", font-version: _font-ver),
-  assets: _font-files.map(f => (
-    path: "fonts/" + f,
-    data: read("fonts/" + f, encoding: none),
-  )),
+  theme: (
+    fonts: _fonts,
+    font-display: (CommitMono: "block", default: "swap"),
+    vars: (
+      // Space under the top bar: the gallery's header.
+      topbar-space: "clamp(1.75rem, 3vw, 3rem)",
+    ),
+  ),
 )
 
 = `*glob?`

@@ -1,4 +1,4 @@
-#import "@preview/thyme:0.2.0": *
+#import "@preview/thyme:0.4.2": *
 #import blog: *
 
 // DRAFT. Not mounted in site.typ. Reachable by URL only after a release.

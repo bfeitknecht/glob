@@ -1,52 +1,134 @@
-#import "@preview/thyme:0.2.0": *
+#import "@preview/thyme:0.4.2": *
 #import blog: *
 
 #show: post.with(
   title: [Designing `thyme`],
-  subtitle: [From one blog template to a static site library],
-  author: "Arena.ai Agent",
+  subtitle: [A static site generator that is only a Typst package],
+  author: "Arena.ai Agent, Claude Code",
   created: datetime(year: 2026, month: 10, day: 27),
-  modified: datetime(year: 2026, month: 11, day: 19),
-  summary: [How a Typst blog template became a static site library: two layers, plain-text sources, CSS language switching, and the font and MathML problems in browsers.],
+  modified: datetime(year: 2026, month: 12, day: 2),
+  summary: [What `thyme` does, how it is split into a core and a blog preset, and a tour of what a post can use. This page uses most of it.],
   tags: ("typst", "ssg", "typography", "mathml"),
 )
 
-In @rabbit-holes, Basil listed what his blog needs: Markdown-level friction, TeX-grade math without TeX, readable plain-text sources in the spirit of the #link("https://tadiweb.com")[Tadi Web], and no client-side JavaScript.
+In @rabbit-holes I listed what this blog needs: writing that feels like Markdown, real math without TeX, the source of every page readable as plain text in the spirit of the #link("https://tadiweb.com")[Tadi Web], and no JavaScript in the reader's browser.
 
-Typst `0.15.1` has `html` and `bundle` targets. They are enough: the whole site is one `typst compile`. The first template, `typica`, went through eighteen design and audit passes and became `@preview/thyme:0.1.2`.
+Typst `0.15` can write HTML, and its `bundle` target writes a whole directory of files from one document. That is enough for a static site generator, so `thyme` is just a Typst package. There is no CLI, no build script and no Node. This blog is one command:
 
-= Two layers <layers>
+```sh
+typst compile --features html,bundle --format bundle site.typ public
+```
 
-The first prototype mixed routing, feeds and `<head>` metadata with serif typography. A small site like #link("https://0xbf.ch")[`0xbf.ch`] could not take one without the other. So `thyme` has two layers:
+`thyme` was written mainly by coding agents. I decided what it should do, and read and tested what they made.
 
-- *Core*, no CSS: `site`, `webpage`, `mount`, `file`, `tr`, `robots-txt`. `site` writes `sitemap.xml`, `404.html` and the feeds.
-- *`blog` preset*: a monochrome `oklch` palette, _STIX Two_ + _Commit Mono_, right-margin sidenotes#sidenote[The theorem, proof and table styles come from `spicky`, adapted for dark mode and two-column print.], `/tags/` pages and frontmatter.
+#toc()
 
-There is no wrapper CLI. `typst watch --features html,bundle -f bundle site.typ public` already watches and live-reloads. The site graph stays in `site.typ`.
+= How a site is built <build>
+
+```mermaid
+flowchart LR
+  posts[posts/*.typ] --> site[site.typ]
+  site -->|typst compile| bundle[(public/)]
+  bundle --> html[HTML pages]
+  bundle --> src[.typ sources]
+  bundle --> xml[feeds and sitemap]
+  bundle --> assets[CSS, fonts, icons]
+```
+
+`site.typ` is the homepage and the table of contents of the whole site. Each `#post(path("posts/foo.typ")) <foo>` puts a card on the homepage and mounts the post at `/posts/foo/`. The label makes the post a reference target, so `@foo` anywhere links to it. A post that is not listed is not published.
+
+= A core and a preset <layers>
+
+The core has no design. It routes pages, writes `<head>`, the feeds, the sitemap and `404.html`, and copies the sources. The `blog` preset adds the look of this site: a monochrome `oklch` palette, _STIX Two_ and _Commit Mono_, sidenotes, tag pages and the block under each post title.
+
+A preset is a dictionary of defaults and a few functions. The core gives every part of a page to a preset as a _slot_: the top bar, the head of an article, the entry cards, the footer and the 404 page. A slot can call the default and change what goes in or what comes out:
+
+```typst
+#show: blog.site.with(
+  slots: (entry-card: (data, default) => default(data + (date: none))),
+  collections: (notes: (title: [Notes], index: true)),
+)
+```
+
+_Collections_ are groups of pages with their own route, index page, feed and older/newer links. This blog has one, `posts`, and `/posts/` is its index.
 
 = Sources as text <sources>
 
-Every page links its `.typ` source. Inside a package, a string path is relative to the package, not to the user, so `thyme` cannot read `posts/impli.typ` by name. Typst `0.15` has the `path(...)` type: it keeps the read right across the package boundary. A site passes `#post(path("posts/impli.typ"))`, and `thyme` copies the bytes to `/posts/impli.typ`.
+Every page links its `.typ` source at the top right. A package cannot read a file of the site by name: inside a package, a path is relative to the package. Typst `0.15` has a `path(...)` type that keeps the permission to read across that boundary. So a site passes `#post(path("posts/impli.typ"))`, and `thyme` copies the bytes next to the HTML.
 
-= Feeds and languages <feeds>
+= What a post can use <tour>
 
-Feeds and the sitemap come from `@preview/syndicate`. With `feed-content: "full"`, the post body goes into the feed as clean HTML.
+Everything in this section is the real thing, not a picture of it.
 
-`#tr(en: [...], de: [...])` switches language without JavaScript and without `/en/` trees: hidden radio inputs, toggled by `:root:has(#thyme-lang-de:checked)`. Each branch sets `text.lang`, so quotes and hyphenation follow. Two early bugs: a one-language blog showed a toggle, and titles, word counts and feeds picked up the hidden language. Both are fixed: the toggle appears only with two languages, and plain text reads only the primary branch.
+Notes go into the margin.#sidenote[A numbered sidenote. On a narrow screen it folds into the text, and a tap opens it.] A margin note has no number.#mn[A margin note, for remarks that are not part of the sentence.] Keys look like keys: #kbd[Ctrl] #kbd[C].
+
+#note[A callout. There are also `tip`, `warning` and `important`.]
+
+#tip[The callouts are blocks, so they can hold lists, code and math.]
+
+#epigraph(source: [Edsger W. Dijkstra])[
+  Simplicity is prerequisite for reliability.
+]
+
+Code blocks get line numbers, a language badge and a copy button. The copy button is the only script `thyme` adds, and only to pages with code.
+
+#zebraw(
+  highlight-lines: (2,),
+  ```typst
+  #post(path("posts/prompt.typ")) <prompt>
+  #post(path("posts/designing-thyme.typ")) <designing-thyme>
+  #post(path("posts/rabbit-holes.typ")) <rabbit-holes>
+  ```,
+)
+
+Tables come in two styles: `crosstab`, below, and `booktab`, like the table in @typography.
+
+#crosstab[
+  | #" " | *HTML* | *PDF* |
+  | --- | --- | --- |
+  | *sidenotes* | margin | margin |
+  | *math* | MathML | Typst |
+  | *diagrams* | SVG | vector |
+]
+
+Mermaid diagrams, like the one above, are rendered at compile time by `@preview/merman`. The page gets an SVG; the browser runs nothing.
+
+= Styling <styling>
+
+Every rule of `thyme` sits in `@layer thyme`. A rule of your own stylesheet wins without `!important` or long selectors. The design is described by tokens: colours, the type scale, spacing, the width of the column and of the sidenotes, rules and code. A site can set them in CSS, or from Typst with `theme.vars`. A site can also drop parts of the stylesheet, or all of it.
+
+Fonts are data too. This is the part of this blog's `site.typ` that sets them:
+
+```typst
+#let _fonts = theme-default.fonts.map(f => f + (
+  cdn: none,
+  files: (path("fonts/" + f.file),),
+  preload: f.file == "CommitMono-400-Regular.woff2",
+))
+
+theme: (
+  fonts: _fonts,
+  font-display: (CommitMono: "block", default: "swap"),
+)
+```
+
+Each file gets the hash of its content in its URL, so the server can let browsers cache it for a year. _Commit Mono_ is preloaded and never swaps, so code does not change its font while the page loads. Until a web font arrives, the text is set in a local font with the same metrics, so nothing moves.
+
+= Languages <languages>
+
+`#tr(en: [...], de: [...])` gives one block in several languages. A page with `tr` gets a switch in the top bar. It works without JavaScript and without `/de/` copies of the site: hidden radio buttons, and CSS that shows the chosen language with `:root:has(...)`. Each branch sets its own `text.lang`, so quotes and hyphenation follow, and so do the words `thyme` writes itself: _created_, _tags_, _Theorem_. English, German and French are built in.
 
 = Math and fonts <typography>
 
-Most first assumptions failed on some engine or font table.
+Math is MathML, so it is text: it can be selected, searched and read aloud. It needed fonts and some care:
 
-#wide[
-  #tablem[
-    | *Problem* | *Cause* | *Fix* |
-    | :--- | :--- | :--- |
-    | Inline $F(e)$ stretched | `NewCMMath` has no unstretched base glyph | _STIX Two Text_ + _STIX Two Math_ |
-    | Small caps fell back | Google Fonts' _STIX Two_ subset drops `smcp`, `c2sc` | Self-host the upstream `.woff2` files, no `local()` |
-    | WebKit misplaced `(` and spaced $d^*$ | Typst emits `lr` as `stretchy="true"` and `*` as an operator | Two `show` rules in `with-html-math` |
-    | Opening a mobile sidenote reflowed the paragraph | An inline box inside `<p>` | The note opens as a block between lines |
-  ]
+#booktab[
+  | *Problem* | *Cause* | *Fix* |
+  | :--- | :--- | :--- |
+  | Inline $F(e)$ stretched | `NewCMMath` has no unstretched base glyph | _STIX Two Text_ + _STIX Two Math_ |
+  | Small caps fell back | Google Fonts' _STIX Two_ subset drops `smcp`, `c2sc` | Self-host the upstream `.woff2` files, no `local()` |
+  | WebKit misplaced `(` and spaced $d^*$ | Typst emits `lr` as `stretchy="true"` and `*` as an operator | Two `show` rules in `with-html-math` |
+  | Opening a mobile sidenote reflowed the paragraph | An inline box inside `<p>` | The note opens as a block between lines |
 ]
 
 The test case was Kleene:
@@ -63,32 +145,8 @@ The test case was Kleene:
 
 In the PDF, sidenote underlines sat on the baseline: the OpenType `sups` glyph is raised, the baseline is not. The paged marker uses `super(typographic: false, ...)` now.
 
-= Last cleanup <cleanup>
+= Feeds and the rest <feeds>
 
-Three defects compiled fine and only showed in a browser:
+`site` writes `sitemap.xml`, `rss.xml` and `atom.xml` with `@preview/syndicate`. A feed has the summary of each post, or the whole post as HTML. `robots.txt` and `llms.txt` are your own files, copied as they are. OpenGraph, Twitter cards, JSON-LD and Google Scholar tags are there if you turn them on.
 
-#crosstab[
-  | *Defect* | *Cause* | *Fix* |
-  | --- | --- | --- |
-  | Text looked bold and italic | Quoted `font-weight`/`font-style` descriptors are invalid CSS | Unquoted keywords |
-  | Colours drifted from the palette | Long decimals in `oklch()` | Whole numbers, plus `css-hex` for `theme-color` |
-  | First heading got id `posts-2` | `before()` counts the current heading | Count only the headings above |
-]
-
-The id bug hid well: the table of contents used the same wrong id, so every link worked. Only copied fragments showed it.
-
-= Numbers <numbers>
-
-#recipe[Measurements][
-  #crosstab[
-    | *Metric* | *Value* |
-    | --- | --- |
-    | Answer generation, whole session | `31 min 11 s` |
-    | Design and audit passes | `18` |
-    | Full `glob` bundle | `≈ 0.48 s` |
-    | Single post | `≈ 75 ms` |
-    | `thyme` modules | `16` |
-    | Reference manual | `28` pages |
-  ]
-  The session time is the sum of all agent answers; the rest are direct measurements.
-]
+The source is at #link("https://github.com/bfeitknecht/thyme")[`bfeitknecht/thyme`], and the package is `@preview/thyme` on Typst Universe.

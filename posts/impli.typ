@@ -1,14 +1,14 @@
-#import "@preview/thyme:0.2.0": *
+#import "@preview/thyme:0.4.2": *
 #import blog: *
 
 #show: post.with(
   title: [`impli`, My Beloved],
-  subtitle: [Bringing a Haskell `IMP` interpreter to the browser via GHC WebAssembly, `xterm.js`, and JS-FFI],
+  subtitle: [Bringing the `IMP` language interpreter to the browser via GHC WebAssembly, `xterm.js`, and JS-FFI],
   author: "Basil Feitknecht",
   monograph: "bkf1",
   created: datetime(year: 2026, month: 2, day: 28),
   modified: datetime(year: 2026, month: 10, day: 27),
-  summary: [Seven months of Haskell, small-step operational semantics, WASI `stdin` pitfalls, and terminal addons on the road to running `impli` statically in the browser.],
+  summary: [Cautionary tale of how to spend heaps of time getting the `IMP` language interpreter (built in Haskell), to run in the browser with GHC's WebAssembly backend. It took seven months, mostly because of `stdin`.],
   tags: ("haskell", "wasm", "pl", "compilers"),
 )
 

@@ -47,13 +47,13 @@ sws.toml      web server configuration
 
 ## Versions
 
-| Item | Set in |
-| --- | --- |
-| Typst | `Dockerfile`, `justfile` |
-| thyme and other Typst packages | `#import` lines |
-| fonts | `justfile` (`stix_version`, `commit_mono_version`) |
-| static-web-server | `Dockerfile` |
-| this site | `VERSION` |
+| Item                           | Set in                                             |
+| ------------------------------ | -------------------------------------------------- |
+| Typst                          | `Dockerfile`, `justfile`                           |
+| thyme and other Typst packages | `#import` lines                                    |
+| fonts                          | `justfile` (`stix_version`, `commit_mono_version`) |
+| static-web-server              | `Dockerfile`                                       |
+| this site                      | `VERSION`                                          |
 
 Typst Universe supplies the packages. Do not add a local copy.
 

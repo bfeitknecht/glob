@@ -3,7 +3,7 @@
 # 1. Cache-Control: no-cache for HTML, XML, and plain documents. The browser asks the server
 #    again, and the server answers 304 when the file has not changed.
 # 2. A one-year cache for `css/**` (`style.css?v=<fnv1a>`) and for `fonts/**`
-#    (`*.woff2?v=<tag>`). The URL changes when the file changes.
+#    (`*.woff2?v=<fnv1a>`). The URL changes when the file changes.
 # 3. UTF-8 text/plain and nosniff headers for the co-emitted Tadi Web `.typ` files. When a
 #    reader opens a `.typ` file, the browser shows the raw Typst source. No MIME sniffing occurs.
 [advanced]

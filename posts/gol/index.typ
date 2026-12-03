@@ -1,4 +1,4 @@
-#import "@preview/thyme:0.2.0": *
+#import "@preview/thyme:0.4.2": *
 #import blog: *
 
 #show: post.with(
@@ -8,7 +8,7 @@
   monograph: "bkf4",
   created: datetime(year: 2026, month: 3, day: 16),
   modified: datetime(year: 2026, month: 10, day: 27),
-  summary: [Embedding an interactive 60×30 Conway's Game of Life simulation directly inside an SVG via `<script>` and `<foreignObject>`.],
+  summary: [Conway's Game of Life, 60 by 30 cells, running inside one SVG file with a few lines of JavaScript.],
   tags: ("svg", "javascript", "automata"),
   assets: (
     (
