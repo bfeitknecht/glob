@@ -33,7 +33,7 @@ WORKDIR /build
 COPY . .
 
 # Check the web fonts against `fonts/SHA256SUMS`. Then compile `/public`.
-# Typst gets `@preview/thyme:0.1.0` and `@preview/syndicate:0.1.0` from Typst Universe.
+# Typst gets thyme and the other packages from Typst Universe.
 RUN cd fonts && sha256sum -c SHA256SUMS && cd .. && \
     typst compile --font-path /fonts --features html,bundle --format bundle site.typ /public && \
     test -f /public/llms.txt && test -f /public/robots.txt

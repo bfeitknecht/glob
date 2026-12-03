@@ -1,4 +1,4 @@
-#import "@preview/thyme:0.2.0": *
+#import "@preview/thyme:0.4.2": *
 #import blog: *
 
 #show: post.with(
@@ -8,7 +8,7 @@
   monograph: "bkf3",
   created: datetime(year: 2026, month: 3, day: 16),
   modified: datetime(year: 2026, month: 10, day: 27),
-  summary: [How C trigraph sequences turn an innocent single-line comment into an escaped newline that swallows the next statement.],
+  summary: [A C trigraph at the end of a comment turns it into a line continuation, and the next line of code disappears.],
   tags: ("c", "compilers", "trivia"),
 )
 

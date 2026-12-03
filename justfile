@@ -125,7 +125,6 @@ fetch-fonts:
     cat > "${font_dir}/VERSIONS" <<EOF
     STIX_VERSION=${stix}
     COMMIT_MONO_VERSION=${commit_mono}
-    FONT_CACHE_TAG=${stix#v}-${commit_mono}
     EOF
 
     ( cd "${font_dir}" && LC_ALL=C sha256sum *.woff2 > SHA256SUMS && sha256sum -c SHA256SUMS >/dev/null )

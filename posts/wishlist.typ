@@ -1,4 +1,4 @@
-#import "@preview/thyme:0.2.0": *
+#import "@preview/thyme:0.4.2": *
 #import blog: *
 #import "@preview/cheq:0.4.0": checklist
 

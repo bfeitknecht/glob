@@ -1,14 +1,14 @@
-#import "@preview/thyme:0.2.0": *
+#import "@preview/thyme:0.4.2": *
 #import blog: *
 
 #show: post.with(
   title: [Feitk's List],
-  subtitle: [Twenty-one projects for the aspiring computer science generalist],
+  subtitle: [Twenty-one projects for the computer science generalist],
   author: "Basil Feitknecht",
   monograph: "bkf5",
   created: datetime(year: 2026, month: 3, day: 18),
   modified: datetime(year: 2026, month: 10, day: 27),
-  summary: [A computer science counterpart to Robert A. Heinlein's generalist manifesto -- and 50 CHF if you have genuinely built all twenty-one.],
+  summary: [Twenty-one projects for the computer scientist generalist to measure up against, after Heinlein's list. The author is working through it themselves.],
   tags: ("cs", "projects", "unix"),
 )
 

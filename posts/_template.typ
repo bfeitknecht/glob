@@ -2,7 +2,7 @@
 // To start: copy to posts/<slug>.typ, fill the fields, then add
 //   #post(path("posts/<slug>.typ")) <slug>
 // at the top of the post list in site.typ (newest first).
-#import "@preview/thyme:0.2.0": *
+#import "@preview/thyme:0.4.2": *
 #import blog: *
 
 #show: post.with(

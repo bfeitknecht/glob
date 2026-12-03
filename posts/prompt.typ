@@ -1,4 +1,4 @@
-#import "@preview/thyme:0.2.0": *
+#import "@preview/thyme:0.4.2": *
 #import blog: *
 
 #show: post.with(
@@ -16,30 +16,29 @@ And since we should measure the quality of a tool by its aesthetics, making the 
 Despite the veiled sarcasm, in this post I hope to present an argument for my specification of *The Perfect Prompt* and its actual benefit in functionality.
 
 ```
-alice@wonderland:~/Projects                    # [1] 2026-11-22T09:41:00+0100
+alice@wonderland:~/Projects                   # [1] 2026-11-22T09:41:00+01:00
 %
 ```
 
 == `$USER@$HOST:$PWD`
 
 The very first part conveys all the important information, with `$HOME` shortened to `~` in the local path.
-This is the exact syntax of a remote path in `scp`, `rsync` and friends. Double-click to copy, and it's a valid argument in your next command.
+This is the exact syntax of a remote path in `scp`, `rsync` and friends. Copy it, and it's a valid argument in your next command.
 
 == `#SHLVL`
 
 Since the hash symbol starts comments in most all shell languages, it acts as a natural sort of separator. Repeating it the amount of your nesting depth makes accidental system exit rare.
 
 == Exit Code and Date and Time
+// == `$? $(date -Iseconds)`
 
 Two things money can't buy. It's just nice to see the error code of the previous command. And so often I'm in need of the current ISO date time.
 
 == Git
+// == `(branch STATE n/m status ahead-behind)`
 
 This is arguably the most important part of the prompt. It quickly conveys everything to know about the repository on hand.
 Every symbol is plain ASCII and every count is shown. It reads the same in any font and any terminal.
-```
-(branch STATE n/m status ahead-behind)
-```
 
 === Branch
 
@@ -60,9 +59,9 @@ Every symbol is plain ASCII and every count is shown. It reads the same in any f
 #tablem[
   | *Operation* | *Word* | *Prompt* |
   | :--- | :--- | :--- |
-  | `git merge` | `MERGE` | `(master MERGE !1 >1)` |
+  | `git merge` | `MERGE` | `(master MERGE !1 >2)` |
   | `git rebase` | `REBASE` | `(HEAD REBASE 1/2 !1)` |
-  | `git cherry-pick` | `CHERRY` | `(master CHERRY !1 >1)` |
+  | `git cherry-pick` | `CHERRY` | `(master CHERRY !1 >2)` |
   | `git revert` | `REVERT` | `(master REVERT !1 >2)` |
   | `git bisect` | `BISECT` | `(HEAD BISECT)` |
   | `git am` | `AM` | `(master AM 1/1 >2)` |
@@ -77,7 +76,7 @@ Every symbol is plain ASCII and every count is shown. It reads the same in any f
   | *Symbol* | *Meaning* | *Prompt* |
   | :--- | :--- | :--- |
   | `!n` | `n` files with conflicts | `(master MERGE !1 >1)` |
-  | `$n` | `n` stashes | `(master $2 =)` |
+  | `$n` | `n` stashes | `(master $1 =)` |
   | `-n` | `n` files deleted | `(master -1 =)` |
   | `~n` | `n` files renamed | `(master ~1 =)` |
   | `*n` | `n` files modified | `(master *1 =)` |
@@ -86,15 +85,11 @@ Every symbol is plain ASCII and every count is shown. It reads the same in any f
   | `=` | up to date with upstream | `(master =)` |
   | `>n` | `n` commits ahead | `(master >1)` |
   | `<n` | `n` commits behind | `(master <1)` |
-  | `>a<b` | diverged: `a` ahead, `b` behind | `(master >1<1)` |
+  | `>a<b` | diverged: `a` ahead, `b` behind | `(master >1<2)` |
 ]
 
 The order in the table is the order in the prompt. It is the default order of `$all_status` in `starship`.
-A busy repository looks like below.
-
-```
-(master $1*1+1%1 >1<1)
-```
+A busy repository looks like `(master $1*1+1%1 >1<1)`.
 
 One stash, one modified, one staged, one untracked, one ahead, one behind. A file that is staged and then modified again counts in both `+` and `*`. Without an upstream, the ahead-behind part is empty.
 
@@ -146,7 +141,31 @@ On Nushell Vi mode is used. In insert mode the symbol is `:`, in normal mode it'
 %                                                                           #
 ```
 
-Isn't this simply so super sexy?
+Isn't that simply so super sexy?
 
+For the ultimate eye candy here is the entire prompt logic rendered as flowchart. This is made possible by my very handy Typst SSG's newest features.#sn[#link("https://github.com/bfeitknecht/thyme")[`thyme`] renders Mermaid at compile time, so this is plain SVG without any JavaScript.] Read more about it @designing-thyme[here].
 
-// make flowchart diagram of prompt build up
+```mermaid
+flowchart TD
+  prompt([prompt]) --> left{Zed or Rex?}
+  left -->|no| where["user@host:cwd"]
+  left -->|yes| shell{shell?}
+  where --> shell
+  shell -->|Nushell| vi{Vi mode?}
+  shell -->|Zsh| ok{last command?}
+  vi -->|insert| colon[":"]
+  vi -->|normal| dollar["$"]
+  ok -->|success| percent["%"]
+  ok -->|failure| cross["X"]
+
+  prompt --> level["# per shell level"]
+  level --> err{failed?}
+  err -->|yes| code["[code]"]
+  err -->|no| repo{repository?}
+  code --> repo
+  repo -->|yes| git["(branch STATE n/m status ahead-behind)"]
+  repo -->|no| full{Zed or Rex?}
+  git --> full
+  full -->|no| time["date and time"]
+  full -->|yes| none["nothing"]
+```
