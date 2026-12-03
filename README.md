@@ -16,9 +16,9 @@ and the feeds. Theme and layout changes belong there.
 
 ## Write
 
-1. Copy `posts/_template.typ`.
-2. Add a `#post(...)` entry to `site.typ`.
-3. Preview: `just serve` or `just watch posts/<name>.typ`.
+1. Copy `posts/_template.typ` to `posts/drafts/<name>.typ`.
+2. Preview: `just watch posts/drafts/<name>.typ`.
+3. To publish, move the file to `posts/<name>.typ` and add a `#post(...)` entry to `site.typ`.
 
 A post without an entry is not published.
 
@@ -38,6 +38,7 @@ just release       # tag v<VERSION>, start the image build
 ```text
 site.typ      homepage, feeds, sitemap, mounted posts
 posts/        one file or one directory per post
+posts/drafts/ posts that are not published yet
 fonts/        self-hosted fonts, VERSIONS, SHA256SUMS
 assets/       icons
 robots.txt    copied into the bundle

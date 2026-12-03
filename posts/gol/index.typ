@@ -1,10 +1,10 @@
-#import "@preview/thyme:0.4.2": *
+#import "@preview/thyme:0.6.0": *
 #import blog: *
 
 #show: post.with(
   title: [SVG runs GOL with JS],
   subtitle: [Self-contained cellular automata inside a single scalable vector graphic],
-  author: "Basil Feitknecht",
+  authors: "Basil Feitknecht",
   monograph: "bkf4",
   created: datetime(year: 2026, month: 3, day: 16),
   modified: datetime(year: 2026, month: 10, day: 27),

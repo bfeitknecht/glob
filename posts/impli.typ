@@ -1,10 +1,10 @@
-#import "@preview/thyme:0.4.2": *
+#import "@preview/thyme:0.6.0": *
 #import blog: *
 
 #show: post.with(
   title: [`impli`, My Beloved],
   subtitle: [Bringing the `IMP` language interpreter to the browser via GHC WebAssembly, `xterm.js`, and JS-FFI],
-  author: "Basil Feitknecht",
+  authors: "Basil Feitknecht",
   monograph: "bkf1",
   created: datetime(year: 2026, month: 2, day: 28),
   modified: datetime(year: 2026, month: 10, day: 27),

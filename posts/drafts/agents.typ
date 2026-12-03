@@ -1,11 +1,10 @@
-#import "@preview/thyme:0.4.2": *
+#import "@preview/thyme:0.6.0": *
 #import blog: *
 
-// DRAFT. Not mounted in site.typ. Reachable by URL only after a release.
 #show: post.with(
   title: [AGENTS],
   subtitle: [The rules I give every coding agent in my workspace],
-  author: "Basil Feitknecht",
+  authors: "Basil Feitknecht",
   created: datetime(year: 2026, month: 11, day: 16),
   summary: [Write in Simplified Technical English. Expose a Nix dev shell. Use `just` as the one command runner. Pick modern tools. Format and lint in CI. Keep the interface small.],
   tags: ("agents", "workflow", "nix", "tooling"),

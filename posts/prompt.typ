@@ -1,10 +1,10 @@
-#import "@preview/thyme:0.4.2": *
+#import "@preview/thyme:0.6.0": *
 #import blog: *
 
 #show: post.with(
   title: [The Perfect Prompt],
   subtitle: [A `starship` specification where every character earns its place],
-  author: "Basil Feitknecht",
+  authors: "Basil Feitknecht",
   monograph: "bkf7",
   created: datetime(year: 2026, month: 11, day: 24),
   summary: [Superlative of opinionated customization with good basis and better quality of life niceties. ASCII only characters for maximum compatibility, `user@host:cwd` you can paste into `scp`, one `#` per shell level (so you know where you're at), and git status with everything you need.],
@@ -143,7 +143,7 @@ On Nushell Vi mode is used. In insert mode the symbol is `:`, in normal mode it'
 
 Isn't that simply so super sexy?
 
-For the ultimate eye candy here is the entire prompt logic rendered as flowchart. This is made possible by my very handy Typst SSG's newest features.#sn[#link("https://github.com/bfeitknecht/thyme")[`thyme`] renders Mermaid at compile time, so this is plain SVG without any JavaScript.] Read more about it @designing-thyme[here].
+For the ultimate eye candy here is the entire prompt logic rendered as flowchart. This is made possible by my very handy Typst SSG's newest features.#sn[#link("https://github.com/bfeitknecht/thyme")[`thyme`] renders Mermaid at compile time, so this is plain SVG without any JavaScript.] Read more about it @thyme[here].
 
 ```mermaid
 flowchart TD

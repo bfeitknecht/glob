@@ -1,10 +1,10 @@
-#import "@preview/thyme:0.4.2": *
+#import "@preview/thyme:0.6.0": *
 #import blog: *
 
 #show: post.with(
   title: [New Rabbit Holes Await],
   subtitle: [Nix systems, Kubernetes cluster, Typst blog, and a hydra of ideas for the future],
-  author: "Basil Feitknecht",
+  authors: "Basil Feitknecht",
   monograph: "bkf6",
   created: datetime(year: 2026, month: 3, day: 25),
   modified: datetime(year: 2026, month: 10, day: 27),
@@ -22,7 +22,7 @@ After having been fully absorbed by the completion of the #link("https://github.
   - Terminal file finder. Also #link("https://github.com/alexpasmantier/television")[Television]. Just the best and most polished shell experience.
 - Absolutely over-engineered web server infrastructure with Kubernetes cluster and #link("https://traefik.io")[Traefik] proxy. Would serve as base for smaller, future projects (so many ideas, see below) that require a domain with some open ports:
   - Own Git instance hosting. Currently eyeing #link("https://codeberg.org/forgejo/forgejo")[Forgejo], although the concept of #link("https://jj-vcs.dev")[Jujutsu] seems very intriguing too. #link("https://tangled.org")[Tangled] also gives me the hots with their knots.
-  - Markdown-based SSG blog. Probably with #link("https://gohugo.io")[Hugo]. The concepts of #link("https://tadiweb.com")[Tadiweb] or #link("https://prose.sh")[`prose.sh`] are also interesting. Definitely excited for more stable #link("https://typst.app")[Typst] HTML export because that's just like MD and (La)TeX had a baby that was somehow infinitely more sexy than both of them on their own. Especially (La)TeX -- ugh, how much I hate that archaic technology.#sidenote[Update (October 2026): this blog now runs directly on Typst's `html` and `bundle` export via `thyme` and its `blog` preset (including Tadi Web `.typ` source links) -- see @designing-thyme.]
+  - Markdown-based SSG blog. Probably with #link("https://gohugo.io")[Hugo]. The concepts of #link("https://tadiweb.com")[Tadiweb] or #link("https://prose.sh")[`prose.sh`] are also interesting. Definitely excited for more stable #link("https://typst.app")[Typst] HTML export because that's just like MD and (La)TeX had a baby that was somehow infinitely more sexy than both of them on their own. Especially (La)TeX -- ugh, how much I hate that archaic technology.#sidenote[Update (October 2026): this blog now runs directly on Typst's `html` and `bundle` export via `thyme` and its `blog` preset (including Tadi Web `.typ` source links) -- see @thyme.]
   - Clock. Honestly, how is it that there is no clean and ad-free website for displaying just one big damn clock and nothing else? Have to do everything by myself.
   - Own file server with #link("https://github.com/9001/copyparty")[CopyParty]. Might or might not also look into pirating and torrenting with this one.
   - Personal website. Something like anything from #link("https://mschf.com")[Mschf]. Design elements of #link("https://freitag.ch")[Freitag] are also very nice.

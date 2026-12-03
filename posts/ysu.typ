@@ -1,10 +1,10 @@
-#import "@preview/thyme:0.4.2": *
+#import "@preview/thyme:0.6.0": *
 #import blog: *
 
 #show: post.with(
   title: [Yak Shaving Utensils & Co.],
   subtitle: [Terminal and development tools to spend your free time with],
-  author: "Basil Feitknecht",
+  authors: "Basil Feitknecht",
   monograph: "bkf2",
   created: datetime(year: 2026, month: 3, day: 16),
   modified: datetime(year: 2026, month: 10, day: 27),
