@@ -28,19 +28,3 @@ headers = { Content-Type = "text/markdown; charset=utf-8", X-Content-Type-Option
 [[advanced.headers]]
 source = "**/*.typ"
 headers = { Content-Type = "text/plain; charset=utf-8", Content-Disposition = "inline", X-Content-Type-Options = "nosniff" }
-
-# The old names of renamed posts (December 2026).
-[[advanced.redirects]]
-source = "/posts/rabbit-holes{**}"
-destination = "/posts/rabbits$1"
-kind = 301
-
-[[advanced.redirects]]
-source = "/posts/yak-shaving{**}"
-destination = "/posts/ysu$1"
-kind = 301
-
-[[advanced.redirects]]
-source = "/posts/designing-thyme{**}"
-destination = "/posts/thyme$1"
-kind = 301
