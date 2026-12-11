@@ -2,7 +2,7 @@
 # QEMU emulation for the multi-arch linux/amd64,linux/arm64 CI builds.
 # The .otf files of STIX Two and Commit Mono are in /fonts for Stage 1 only. They give the
 # inline SVG diagrams exact glyph metrics. Stage 2 (`FROM scratch`) stays small.
-FROM --platform=$BUILDPLATFORM alpine:3.24 AS builder
+FROM --platform=$BUILDPLATFORM alpine:3.25 AS builder
 ARG BUILDARCH
 # renovate: datasource=github-releases depName=typst/typst extractVersion=^v(?<version>.*)$
 ARG TYPST_VERSION=0.15.1
