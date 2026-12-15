@@ -40,7 +40,7 @@ RUN cd fonts && sha256sum -c SHA256SUMS && cd .. && \
 
 # Stage 2: static-web-server (Rust, about 4 MB, static, no runtime dependencies). It goes
 # into an empty filesystem. This is the same pattern as bfeitknecht/apex.
-FROM joseluisq/static-web-server:2.44.3-alpine AS sws
+FROM joseluisq/static-web-server:2.44.4-alpine AS sws
 
 FROM scratch
 
