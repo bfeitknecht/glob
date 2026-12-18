@@ -8,7 +8,7 @@
   monograph: "bkf1",
   created: datetime(year: 2026, month: 2, day: 28),
   modified: datetime(year: 2026, month: 10, day: 27),
-  summary: [Cautionary tale of how to spend heaps of time getting the `IMP` language interpreter (built in Haskell), to run in the browser with GHC's WebAssembly backend. It took seven months, mostly because of `stdin`.],
+  summary: [Cautionary tale of how to spend heaps of time getting the `IMP` language interpreter (built in Haskell), to run in the browser with GHC's WebAssembly backend.],
   tags: ("haskell", "wasm", "pl", "compilers"),
 )
 
