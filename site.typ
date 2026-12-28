@@ -20,6 +20,12 @@
     link("/sitemap.xml")[sitemap],
     [@rss[rss]],
     [@atom[atom]],
+    link("https://guestbook.0xbf.ch", html.elem("img", attrs: (
+      src: "/guestbook.svg",
+      alt: "sign my guestbook, agents welcome",
+      width: "88",
+      height: "31",
+    ))),
   ),
   // `/posts/`: every post in one list, newest first.
   collections: (posts: (title: [Posts], index: true)),
@@ -59,5 +65,6 @@ Notes on programming languages, formal methods, computer systems, and miscellane
 
 // Root fallbacks: Safari, iOS and tools ask for these without a <link>, so they must be at
 // the bundle root. The sources are in assets/. Rendered from assets/favicon.svg.
+#file("guestbook.svg", path("assets/guestbook.svg"))
 #file("favicon.ico", path("assets/favicon.ico"))
 #file("apple-touch-icon.png", path("assets/apple-touch-icon.png"))

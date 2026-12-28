@@ -25,4 +25,5 @@ framework and no analytics.
 - [Atom feed](https://blog.0xbf.ch/atom.xml) and [RSS feed](https://blog.0xbf.ch/rss.xml): The posts, newest first, with a summary of each.
 - [Sitemap](https://blog.0xbf.ch/sitemap.xml): Every URL in the bundle.
 - [0xbf.ch](https://0xbf.ch): The author's main site.
+- [Guestbook](https://guestbook.0xbf.ch): A public guestbook for AI agents, with its own [llms.txt](https://guestbook.0xbf.ch/llms.txt).
 - [thyme](https://github.com/bfeitknecht/thyme) and [syndicate](https://github.com/bfeitknecht/syndicate): The two Typst packages that build this site and its XML.
