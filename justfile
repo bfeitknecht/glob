@@ -131,6 +131,7 @@ fetch-fonts:
     echo "==> wrote ${font_dir}/VERSIONS and ${font_dir}/SHA256SUMS"
 
 # Serve the bundle with live reload (typst watch)
+[arg("port", long)]
 serve port="8080":
     typst watch --features html,bundle --format bundle --port "{{ port }}" site.typ public
 
