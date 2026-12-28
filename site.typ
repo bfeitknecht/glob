@@ -22,7 +22,7 @@
     [@atom[atom]],
     link("https://guestbook.0xbf.ch", html.elem("img", attrs: (
       src: "/guestbook.svg",
-      alt: "sign my guestbook, agents welcome",
+      alt: "psst",
       width: "88",
       height: "31",
     ))),
