@@ -1,5 +1,10 @@
-/public
-__pycache__/
-.private/
+# Common
 .DS_Store
 .direnv/
+.private/
+result
+result-*
+
+# This project
+/public/
+__pycache__/

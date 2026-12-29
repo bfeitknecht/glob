@@ -22,11 +22,11 @@
         pkgs.writeShellApplication {
           name = "treefmt";
           runtimeInputs = [
-            pkgs.typstyle
             pkgs.nixfmt
             pkgs.prettier
             pkgs.taplo
             pkgs.just
+            pkgs.typstyle
           ];
           text = ''exec ${pkgs.lib.getExe pkgs.treefmt} "$@"'';
         };
@@ -36,11 +36,12 @@
         default = pkgs.mkShellNoCC {
           packages = [
             (treefmt pkgs)
-            pkgs.typst
             pkgs.just
+            pkgs.kubectl
+            pkgs.typst
+            # scripts/fonts.sh
             pkgs.curl
             pkgs.unzip
-            # fetch-fonts: OTF to WOFF2
             pkgs.woff2
           ];
         };

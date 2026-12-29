@@ -16,8 +16,8 @@ and the feeds. Theme and layout changes belong there.
 
 ## Write
 
-1. Copy `posts/_template.typ` to `posts/drafts/<name>.typ`.
-2. Preview: `just watch posts/drafts/<name>.typ`.
+1. Run `just new <name>`. It makes `posts/drafts/<name>.typ`.
+2. Preview: `just serve posts/drafts/<name>.typ`.
 3. To publish, move the file to `posts/<name>.typ` and add a `#post(...)` entry to `site.typ`.
 
 A post without an entry is not published.
@@ -25,12 +25,11 @@ A post without an entry is not published.
 ## Develop
 
 ```sh
-just serve         # live reload on :8080
-just compile       # build public/ (examines the fonts first)
-just check         # format, fonts, compile
-just image         # build the container image
-just run           # run it on :8080, with the sws.toml headers
-just release       # tag the version in VERSION, CI publishes the image
+just serve             # live reload on http://127.0.0.1:8080
+just build             # build public/
+just check             # everything CI runs: format, font checksums, build
+just build --run       # build the image and run it with the sws.toml headers
+just release --patch   # tag the next version (or --minor, --major), CI publishes the image
 ```
 
 ## Layout
@@ -48,21 +47,25 @@ sws.toml      web server configuration
 
 ## Versions
 
-| Item                           | Set in                                             |
-| ------------------------------ | -------------------------------------------------- |
-| Typst                          | `Dockerfile`, `justfile`                           |
-| thyme and other Typst packages | `#import` lines                                    |
-| fonts                          | `justfile` (`stix_version`, `commit_mono_version`) |
-| static-web-server              | `Dockerfile`                                       |
-| this site                      | `VERSION`                                          |
+| Item                           | Set in                           |
+| ------------------------------ | -------------------------------- |
+| Typst                          | `Dockerfile`, `flake.lock`       |
+| thyme and other Typst packages | `#import` lines                  |
+| fonts                          | `scripts/fonts.sh`, `Dockerfile` |
+| static-web-server              | `Dockerfile`                     |
+| this site                      | Git tag                          |
 
 Typst Universe supplies the packages. Do not add a local copy.
 
 A font update needs `fontTools` and `brotli`, or `woff2_compress`. Change the
-version, then use `just fonts`.
+version, then run `just generate --fonts`.
 
 ## Deploy
 
-Change `VERSION`, commit, push, then `just release`. GitHub Actions builds the
+Commit, push, then `just release --patch` (or `--minor`, `--major`). GitHub Actions builds the
 image. Keel deploys it. Manifests:
 [infra](https://github.com/bfeitknecht/infra), `kubernetes/applications/glob`.
+
+## License
+
+[MIT](LICENSE) for the code. The posts and their images are not covered: all rights reserved.

@@ -1,149 +1,120 @@
 # The commands for this repository.
 
-# Pinned font versions. To update the fonts, change these two values.
-# `just fonts` downloads them and writes fonts/VERSIONS and fonts/SHA256SUMS.
-stix_version := "v2.13b171"
-commit_mono_version := "1.143"
+# kubectl uses the cluster kubeconfig in the infra repo root, next to this repo.
+export KUBECONFIG := justfile_directory() / ".." / "infra" / "kubeconfig"
 
-# List the recipes
+# List the commands
 default:
     @just --list
 
-# Compile site.typ into public/. The fonts are checked first.
-compile: fonts
-    rm -rf public
-    typst compile --features html,bundle --format bundle site.typ public
-
-# Compare the fonts with fonts/SHA256SUMS. Download the pinned versions if they differ.
-fonts:
-    @(cd fonts && sha256sum -c SHA256SUMS >/dev/null 2>&1) || just fetch-fonts
-
-# Everything CI runs: format check, fonts, compile
-check: (fmt "--check") compile
-
-# Format every file (treefmt.toml). `just fmt --check` only reports.
-fmt *flags:
-    treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
-
-# Download the pinned fonts and write fonts/VERSIONS and fonts/SHA256SUMS. `just fonts` calls it.
-[private]
-fetch-fonts:
-    #!/usr/bin/env sh
-    # Use the upstream releases. A CDN subset removes the `smcp`, `c2sc`, `onum`, and
-    # `MATH` tables. STIX Two has `.woff2` files. Commit Mono has only `.otf` files, so the
-    # recipe converts them with `woff2_compress` if that program is available, or with
-    # fontTools (`pip install fonttools brotli`).
-    set -eu
-
-    stix="{{ stix_version }}"
-    commit_mono="{{ commit_mono_version }}"
-    font_dir="fonts"
-    tmp_dir="$(mktemp -d)"
-    trap 'rm -rf "${tmp_dir}"' EXIT
-    mkdir -p "${font_dir}"
-
-    echo "==> STIX Two ${stix} (stipub/stixfonts)"
-    stix_base="https://raw.githubusercontent.com/stipub/stixfonts/${stix}"
-    for f in \
-        STIXTwoText-Regular.woff2 \
-        STIXTwoText-Italic.woff2 \
-        STIXTwoText-SemiBold.woff2 \
-        STIXTwoText-SemiBoldItalic.woff2 \
-        STIXTwoText-Bold.woff2 \
-        STIXTwoText-BoldItalic.woff2 \
-        STIXTwoMath-Regular.woff2
-    do
-        curl -fsSL "${stix_base}/fonts/static_otf_woff2/${f}" -o "${font_dir}/${f}"
-    done
-    curl -fsSL "${stix_base}/OFL.txt" -o "${font_dir}/OFL-STIXTwo.txt"
-
-    echo "==> Commit Mono v${commit_mono} (eigilnikolajsen/commit-mono)"
-    curl -fsSL \
-        "https://github.com/eigilnikolajsen/commit-mono/releases/download/v${commit_mono}/CommitMono-${commit_mono}.zip" \
-        -o "${tmp_dir}/cm.zip"
-    unzip -j -q "${tmp_dir}/cm.zip" "*/CommitMono-*.otf" "*/license.txt" -d "${tmp_dir}/cm"
-    cp "${tmp_dir}/cm/license.txt" "${font_dir}/OFL-CommitMono.txt"
-
-    if command -v woff2_compress >/dev/null 2>&1; then
-        for otf in "${tmp_dir}"/cm/CommitMono-*.otf; do
-            woff2_compress "${otf}" >/dev/null
-            mv "${otf%.otf}.woff2" "${font_dir}/"
-        done
-    else
-        python3 - "${tmp_dir}/cm" "${font_dir}" <<'PY'
-    import glob, os, sys
-    from fontTools.ttLib import TTFont
-
-    src_dir, dst_dir = sys.argv[1], sys.argv[2]
-    for otf in sorted(glob.glob(os.path.join(src_dir, "CommitMono-*.otf"))):
-        ft = TTFont(otf)
-        ft.flavor = "woff2"
-        ft.save(os.path.join(dst_dir, os.path.basename(otf)[:-4] + ".woff2"))
-    PY
-    fi
-
-    # Stop if a download is a subset. These tables are the reason to host the fonts here
-    # and not get them from Google Fonts.
-    if python3 -c "import fontTools, brotli" >/dev/null 2>&1; then
-        python3 - "${font_dir}" <<'PY'
-    import glob, os, sys
-    from fontTools.ttLib import TTFont
-
-    fdir = sys.argv[1]
-    for p in sorted(glob.glob(os.path.join(fdir, "STIXTwoText-*.woff2"))):
-        feats = {r.FeatureTag for r in TTFont(p)["GSUB"].table.FeatureList.FeatureRecord}
-        assert {"smcp", "c2sc", "onum"} <= feats, f"{p} missing smcp/c2sc/onum: {feats}"
-    assert "MATH" in TTFont(os.path.join(fdir, "STIXTwoMath-Regular.woff2")), "no MATH table"
-    for p in sorted(glob.glob(os.path.join(fdir, "CommitMono-*.woff2"))):
-        ft = TTFont(p)
-        feats = {r.FeatureTag for r in ft["GSUB"].table.FeatureList.FeatureRecord}
-        assert "calt" in feats and len(ft.getGlyphOrder()) >= 1900, f"{p} appears subsetted"
-    print("verified OpenType tables (STIX Two smcp/c2sc/onum + MATH) and full Commit Mono")
-    PY
-    fi
-
-    cat > "${font_dir}/VERSIONS" <<EOF
-    STIX_VERSION=${stix}
-    COMMIT_MONO_VERSION=${commit_mono}
-    EOF
-
-    ( cd "${font_dir}" && LC_ALL=C sha256sum *.woff2 > SHA256SUMS && sha256sum -c SHA256SUMS >/dev/null )
-    echo "==> wrote ${font_dir}/VERSIONS and ${font_dir}/SHA256SUMS"
-
-# Serve the bundle with live reload (typst watch)
+# Serve the site with live reload on http://127.0.0.1:8080. With a file: rebuild the PDF of one post.
 [arg("port", long)]
-serve port="8080":
-    typst watch --features html,bundle --format bundle --port "{{ port }}" site.typ public
+serve file="" port="8080":
+    typst watch {{ if file == "" { "--features html,bundle --format bundle --port " + quote(port) + " site.typ public" } else { quote(file) } }}
 
-# Show a paged preview of one post while you write
-watch target="site.typ":
-    typst watch "{{ target }}"
-
-# Build the image for the local architecture (smoke test before a release).
-image:
-    docker buildx build --load -t glob:dev .
-
-# Run the image built by `just image`
-run:
-    # OrbStack: the port proxy does not work for scratch images. Use the container DNS
-    # name. Docker and Linux: http://localhost:8080.
-    docker rm -f glob-preview >/dev/null 2>&1 || true
-    docker run -d --rm --name glob-preview -p 8080:8080 glob:dev
-    @echo "→ http://glob-preview.orb.local:8080 (OrbStack) or http://localhost:8080 (Linux)"
-
-# Tag vX.Y.Z from VERSION and push (CI publishes the image). --check only validates.
-release *flags:
+# Build the site in public/. --image: build the container image. --run: also start it on http://127.0.0.1:8080.
+[arg("image", long, value="yes")]
+[arg("run", long, value="yes")]
+build image="" run="":
     #!/usr/bin/env bash
     set -euo pipefail
-    version="$(tr -d '[:space:]' < VERSION)"
+    if [[ -z "{{ image + run }}" ]]; then
+        rm -rf public
+        typst compile --features html,bundle --format bundle site.typ public
+        exit
+    fi
+    docker buildx build --load -t glob:dev .
+    if [[ -n "{{ run }}" ]]; then
+        # OrbStack cannot forward a port to a scratch image: use http://glob.orb.local:8080.
+        exec docker run --rm --name glob -p 127.0.0.1:8080:8080 glob:dev
+    fi
+
+# Remake files that git keeps: --fonts (download the versions in scripts/fonts.sh)
+[arg("fonts", long, value="yes")]
+generate fonts="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    if [[ -z "{{ fonts }}" ]]; then echo "generate: choose --fonts"; fi
+    if [[ -n "{{ fonts }}" ]]; then
+        bash scripts/fonts.sh
+    fi
+
+# Start a post: posts/drafts/<slug>.typ
+new slug:
+    @test ! -e posts/drafts/{{ quote(slug) }}.typ || { echo "new: the draft exists" >&2; exit 1; }
+    @cp posts/_template.typ posts/drafts/{{ quote(slug) }}.typ
+    @echo "Edit posts/drafts/{{ slug }}.typ, then run: just serve posts/drafts/{{ slug }}.typ"
+
+# Format every file (treefmt.toml). --check only reports.
+[arg("check", long, value="--ci")]
+fmt check="":
+    treefmt {{ check }}
+
+# Everything CI runs: format, font checksums, build
+check: (fmt "--ci") _fonts build
+
+# Remove build output
+clean:
+    rm -rf public
+
+# Tag the next version and push. CI publishes ghcr.io/bfeitknecht/glob. --check only validates. Pre-release: --pre rc
+[arg("check", long, value="yes")]
+[arg("major", long, value="major")]
+[arg("minor", long, value="minor")]
+[arg("patch", long, value="patch")]
+[arg("pre", long)]
+[group("on request")]
+release major="" minor="" patch="" pre="" check="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    # The tags on origin count. '~' sorts a pre-release before its version.
+    current="$(git ls-remote --tags --refs origin 'v[0-9]*' | sed 's|.*/v||; s|-|~|' | sort -V | tail -n 1 | tr '~' '-')"
+    version="$(just _next "${current:-0.0.0}" "{{ major + minor + patch }}" {{ quote(pre) }})"
     tag="v${version}"
-    [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "release: VERSION '$version' is not X.Y.Z" >&2; exit 1; }
-    ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null || { echo "release: tag $tag exists; bump VERSION" >&2; exit 1; }
-    [[ -z "$(git status --porcelain)" ]] || { echo "release: working tree is not clean; commit first" >&2; exit 1; }
+    stop() { echo "release: $1" >&2; exit 1; }
     git fetch -q origin
-    [[ "$(git rev-parse HEAD)" == "$(git rev-parse '@{u}')" ]] || { echo "release: HEAD differs from upstream; push or pull first" >&2; exit 1; }
+    head="$(git rev-parse HEAD)"
+    [[ -z "$(git status --porcelain)" ]] || stop "the working tree is not clean; commit first"
+    [[ "${head}" == "$(git rev-parse origin/main)" ]] || stop "HEAD differs from origin/main; push or pull first"
     just check
-    if [[ "{{ flags }}" == *--check* ]]; then echo "$tag is ready"; exit 0; fi
-    git tag -a "$tag" -m "Release $version"
-    git push origin "$tag"
-    echo "release: pushed $tag; CI publishes ghcr.io/bfeitknecht/glob"
+    [[ -z "$(git status --porcelain)" && "${head}" == "$(git rev-parse HEAD)" ]] || stop "the checkout changed during the checks"
+    if [[ -n "{{ check }}" ]]; then echo "release: ${tag} is ready"; exit; fi
+    git tag -a --cleanup=whitespace "${tag}" "${head}" -m "Release ${version}"
+    git push origin "refs/tags/${tag}"
+    echo "release: pushed ${tag}; CI publishes ghcr.io/bfeitknecht/glob"
+
+# Manage the live site: logs
+[group("on request")]
+[positional-arguments]
+admin *command:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    case "${1:-}" in
+        logs) exec kubectl -n glob logs deploy/glob -f ;;
+        *) echo "admin: logs" ;;
+    esac
+
+# Compare the fonts with their checksums.
+_fonts:
+    cd fonts && sha256sum --quiet -c SHA256SUMS
+
+# Print the version after `current`. A level ends a pre-release: 0.3.0-rc.1, minor, gives 0.3.0.
+[positional-arguments]
+_next current level pre="":
+    #!/usr/bin/env bash
+    set -euo pipefail
+    [[ "$1" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)(-([a-z]+)\.([0-9]+))?$ ]] || { echo "version '$1' is not X.Y.Z or X.Y.Z-name.N" >&2; exit 1; }
+    major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}" patch="${BASH_REMATCH[3]}" name="${BASH_REMATCH[5]}" number="${BASH_REMATCH[6]}"
+    [[ "$3" =~ ^[a-z]*$ ]] || { echo "--pre takes a name such as rc, alpha or preview" >&2; exit 1; }
+    end=""
+    if [[ -n "$name" && -z "$3" ]]; then end=yes; fi
+    case "$2" in
+        major) if [[ -z "$end" || "$minor.$patch" != 0.0 ]]; then major=$((major + 1)); fi; minor=0 patch=0 ;;
+        minor) if [[ -z "$end" || "$patch" != 0 ]]; then minor=$((minor + 1)); fi; patch=0 ;;
+        patch) if [[ -z "$end" ]]; then patch=$((patch + 1)); fi ;;
+        "") [[ -n "$name" && -n "$3" ]] || { echo "choose one: --major, --minor or --patch" >&2; exit 1; } ;;
+        *) echo "choose only one: --major, --minor or --patch" >&2; exit 1 ;;
+    esac
+    if [[ -z "$3" ]]; then echo "$major.$minor.$patch"
+    elif [[ -z "$2" && "$name" == "$3" ]]; then echo "$major.$minor.$patch-$3.$((number + 1))"
+    else echo "$major.$minor.$patch-$3.1"; fi
