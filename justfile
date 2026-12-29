@@ -1,7 +1,7 @@
 # The commands for this repository.
 
 # Pinned font versions. To update the fonts, change these two values.
-# `just check --fonts` downloads them and writes fonts/VERSIONS and fonts/SHA256SUMS.
+# `just fonts` downloads them and writes fonts/VERSIONS and fonts/SHA256SUMS.
 stix_version := "v2.13b171"
 commit_mono_version := "1.143"
 
@@ -10,42 +10,22 @@ default:
     @just --list
 
 # Compile site.typ into public/. The fonts are checked first.
-compile: (check "--fonts")
+compile: fonts
     rm -rf public
     typst compile --features html,bundle --format bundle site.typ public
 
-# Check the repository. `--fonts` checks and updates the fonts only.
-check *flags:
-    #!/usr/bin/env sh
-    # `just` writes the recipe arguments here as text. It does not send them on the command
-    # line. Separate the flags with spaces.
-    set -eu
+# Compare the fonts with fonts/SHA256SUMS. Download the pinned versions if they differ.
+fonts:
+    @(cd fonts && sha256sum -c SHA256SUMS >/dev/null 2>&1) || just fetch-fonts
 
-    flags="{{ flags }}"
-    fonts=false
-    [ -n "${flags}" ] || fonts=true
-    for flag in ${flags}; do
-        case "${flag}" in
-            --fonts) fonts=true ;;
-            *) echo "check: unknown flag '${flag}' (known: --fonts)" >&2; exit 1 ;;
-        esac
-    done
+# Everything CI runs: format check, fonts, compile
+check: (fmt "--check") compile
 
-    if [ "${fonts}" = true ]; then
-        echo "==> fonts"
-        if ( cd fonts && sha256sum -c SHA256SUMS >/dev/null 2>&1 ); then
-            echo "fonts agree with fonts/SHA256SUMS"
-        else
-            echo "fonts do not agree with fonts/SHA256SUMS. Downloading {{ stix_version }} and {{ commit_mono_version }}"
-            just fetch-fonts
-        fi
-    fi
-
-# Format every file (treefmt.toml). `just fmt --check` only reports (CI uses it).
+# Format every file (treefmt.toml). `just fmt --check` only reports.
 fmt *flags:
     treefmt {{ if flags == "--check" { "--ci" } else { flags } }}
 
-# Download the pinned fonts and write fonts/VERSIONS and fonts/SHA256SUMS. `check` calls it.
+# Download the pinned fonts and write fonts/VERSIONS and fonts/SHA256SUMS. `just fonts` calls it.
 [private]
 fetch-fonts:
     #!/usr/bin/env sh
@@ -139,35 +119,31 @@ serve port="8080":
 watch target="site.typ":
     typst watch "{{ target }}"
 
-# Build the container image locally
+# Build the image for the local architecture (smoke test before a release).
 image:
-    docker build -t ghcr.io/bfeitknecht/glob:dev .
+    docker buildx build --load -t glob:dev .
 
 # Run the image built by `just image`
 run:
     # OrbStack: the port proxy does not work for scratch images. Use the container DNS
     # name. Docker and Linux: http://localhost:8080.
     docker rm -f glob-preview >/dev/null 2>&1 || true
-    docker run -d --rm --name glob-preview -p 8080:8080 ghcr.io/bfeitknecht/glob:dev
+    docker run -d --rm --name glob-preview -p 8080:8080 glob:dev
     @echo "→ http://glob-preview.orb.local:8080 (OrbStack) or http://localhost:8080 (Linux)"
 
-# Tag `v<VERSION>` and push. `--check` validates only. The tag starts the image build.
+# Tag vX.Y.Z from VERSION and push (CI publishes the image). --check only validates.
 release *flags:
-    #!/usr/bin/env sh
-    # The recipe never commits. It tags a clean tree that matches origin.
-    set -eu
+    #!/usr/bin/env bash
+    set -euo pipefail
     version="$(tr -d '[:space:]' < VERSION)"
     tag="v${version}"
-    printf '%s' "${version}" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' \
-        || { echo "release: VERSION '${version}' is not X.Y.Z" >&2; exit 1; }
-    ! git rev-parse -q --verify "refs/tags/${tag}" >/dev/null \
-        || { echo "release: tag ${tag} exists; bump VERSION" >&2; exit 1; }
-    [ -z "$(git status --porcelain)" ] || { echo "release: working tree is not clean; commit first" >&2; exit 1; }
+    [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "release: VERSION '$version' is not X.Y.Z" >&2; exit 1; }
+    ! git rev-parse -q --verify "refs/tags/$tag" >/dev/null || { echo "release: tag $tag exists; bump VERSION" >&2; exit 1; }
+    [[ -z "$(git status --porcelain)" ]] || { echo "release: working tree is not clean; commit first" >&2; exit 1; }
     git fetch -q origin
-    [ "$(git rev-parse HEAD)" = "$(git rev-parse '@{u}')" ] \
-        || { echo "release: HEAD differs from upstream; push or pull first" >&2; exit 1; }
-    just compile
-    case "{{ flags }}" in *--check*) echo "${tag} is ready"; exit 0 ;; esac
-    git tag -a "${tag}" -m "Release ${version}"
-    git push origin "${tag}"
-    echo "release: pushed ${tag}; CI publishes ghcr.io/bfeitknecht/glob"
+    [[ "$(git rev-parse HEAD)" == "$(git rev-parse '@{u}')" ]] || { echo "release: HEAD differs from upstream; push or pull first" >&2; exit 1; }
+    just check
+    if [[ "{{ flags }}" == *--check* ]]; then echo "$tag is ready"; exit 0; fi
+    git tag -a "$tag" -m "Release $version"
+    git push origin "$tag"
+    echo "release: pushed $tag; CI publishes ghcr.io/bfeitknecht/glob"

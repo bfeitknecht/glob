@@ -1,7 +1,7 @@
 #import "@preview/thyme:0.6.0": *
 #import blog: *
 
-// thyme's fonts from fonts/ (`just check --fonts` checks them). Each URL carries the hash of
+// thyme's fonts from fonts/ (`just fonts` checks them). Each URL carries the hash of
 // its file. Commit Mono is preloaded, so code swaps to it early.
 #let _font-files = theme-default.fonts.faces.map(f => path("fonts/" + f.file))
 

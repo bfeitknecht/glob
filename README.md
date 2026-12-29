@@ -22,15 +22,15 @@ and the feeds. Theme and layout changes belong there.
 
 A post without an entry is not published.
 
-## Commands
+## Develop
 
 ```sh
 just serve         # live reload on :8080
 just compile       # build public/ (examines the fonts first)
-just check         # examine the repository
+just check         # format, fonts, compile
 just image         # build the container image
 just run           # run it on :8080, with the sws.toml headers
-just release       # tag v<VERSION>, start the image build
+just release       # tag the version in VERSION, CI publishes the image
 ```
 
 ## Layout
@@ -59,7 +59,7 @@ sws.toml      web server configuration
 Typst Universe supplies the packages. Do not add a local copy.
 
 A font update needs `fontTools` and `brotli`, or `woff2_compress`. Change the
-version, then use `just check --fonts`.
+version, then use `just fonts`.
 
 ## Deploy
 
