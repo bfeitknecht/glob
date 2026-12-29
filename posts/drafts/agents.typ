@@ -34,8 +34,8 @@ Nix pins the tools. `just` gives them names. Every repository has a `justfile` w
 - `just fmt` formats the tree. `just fmt --check` only reports. CI uses that form.
 - `just check` runs everything that CI runs: format check, lint, tests, build.
 - `just serve` starts a local preview, if the project has one.
-- `just image` builds the container image locally.
-- `just release` validates the version, then tags and pushes. `just release --check` only validates.
+- `just build` builds the project. `just build --image` builds the container image locally.
+- `just release --patch` (or `--minor`, `--major`) runs the checks, tags the next version and pushes the tag. `--check` only validates.
 
 The verbs are the interface. I do not need to remember if a project uses `cargo`, `uv`, `typst`, or `hugo`. An agent does not need to guess either. A recipe that CI also runs cannot drift away from CI.
 
